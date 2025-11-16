@@ -98,6 +98,13 @@ def cosine_similarity(vec1, vec2):
 # Function to configure the DuckDB database and `chat_history` table
 def setup_history_database(path):
     logger.info(f"Initializing database at: {path}")
+
+    # Ensure the directory exists
+    db_dir = os.path.dirname(path)
+    if db_dir and not os.path.exists(db_dir):
+        os.makedirs(db_dir, exist_ok=True)
+        logger.info(f"📁 Created database directory: {db_dir}")
+
     conn = duckdb.connect(path)
     conn.execute(
         """
@@ -105,7 +112,7 @@ def setup_history_database(path):
             conversation_id TEXT NOT NULL,
             role TEXT NOT NULL,
             content TEXT NOT NULL,
-            embedding TEXT, 
+            embedding TEXT,
             timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (conversation_id, role)  -- Composite primary key
         )

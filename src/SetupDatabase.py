@@ -148,10 +148,17 @@ def prepare_database(filepaths=None, collection_id=None):
 
     # Determine the database path
     if collection_id is not None:
-        path = os.getenv("DB_FILE").replace("id", str(collection_id))
-        conn = duckdb.connect(path)
+        db_path = os.getenv("DB_FILE").replace("id", str(collection_id))
     else:
-        conn = duckdb.connect(os.getenv("DB_FILE"))
+        db_path = os.getenv("DB_FILE")
+
+    # Ensure the directory exists
+    db_dir = os.path.dirname(db_path)
+    if db_dir and not os.path.exists(db_dir):
+        os.makedirs(db_dir, exist_ok=True)
+        logger.info(f"📁 Created database directory: {db_dir}")
+
+    conn = duckdb.connect(db_path)
 
     logger.info(
         f"📂 Files to process: {all_filepaths}"

@@ -7,7 +7,7 @@ echo "Vérification de l'environnement virtuel..."
 
 # Fonction pour détecter un venv actif
 venv_actif() {
-    [[ -n "$VIRTUAL_ENV" ]]
+    [ -n "$VIRTUAL_ENV" ]
 }
 
 # Fonction pour lister les dossiers contenant potentiellement un venv
@@ -16,7 +16,7 @@ detect_venvs() {
 }
 
 # Vérification des prérequis macOS
-if [[ "$OSTYPE" == "darwin"* ]]; then
+if case "$OSTYPE" in darwin*) true;; *) false;; esac; then
     echo "Détection de macOS - Vérification des prérequis système..."
     
     # Vérifier si Homebrew est installé
@@ -40,12 +40,12 @@ if ! venv_actif; then
 
     EXISTING_VENVS=$(detect_venvs)
 
-    if [[ -n "$EXISTING_VENVS" ]]; then
+    if [ -n "$EXISTING_VENVS" ]; then
         echo "Environnements virtuels détectés :"
         echo "$EXISTING_VENVS"
         echo "Souhaitez-vous en utiliser un ? (y/n)"
         read -r use_existing
-        if [[ "$use_existing" == "y" ]]; then
+        if [ "$use_existing" = "y" ]; then
             echo "Entrez le chemin vers l'environnement à activer :"
             read -r venv_path
             source "$venv_path/bin/activate"
@@ -55,7 +55,7 @@ if ! venv_actif; then
     if ! venv_actif; then
         echo "Souhaitez-vous créer un nouvel environnement virtuel ? (y/n)"
         read -r create_venv
-        if [[ "$create_venv" == "y" ]]; then
+        if [ "$create_venv" = "y" ]; then
             echo "Nom de l'environnement virtuel à créer (par ex. venv) :"
             read -r venv_name
             python3 -m venv "$venv_name"
@@ -78,7 +78,7 @@ if [ -f "$CONFIG_FILE" ]; then
 
     # Choix du suffixe pour sed selon OS ('' pour macOS, rien pour Linux)
     SED_SUFFIX=""
-    if [[ "$OSTYPE" == "darwin"* ]]; then
+    if case "$OSTYPE" in darwin*) true;; *) false;; esac; then
         SED_SUFFIX=".bak"
     fi
 
@@ -89,7 +89,7 @@ if [ -f "$CONFIG_FILE" ]; then
     sed -i "$SED_SUFFIX" '/Mode Pipeline/ s/^[[:space:]]*\([^#]\)/#\1/' "$CONFIG_FILE"
 
     # Nettoyage du fichier de sauvegarde temporaire sur macOS
-    if [[ "$OSTYPE" == "darwin"* ]]; then
+    if case "$OSTYPE" in darwin*) true;; *) false;; esac; then
         rm -f "${CONFIG_FILE}.bak"
     fi
 
